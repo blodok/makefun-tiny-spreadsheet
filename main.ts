@@ -47,7 +47,17 @@ MIN:a=>{const x=nums(a);return X(x)?x:x.length?Math.min(...x):0},
 MAX:a=>{const x=nums(a);return X(x)?x:x.length?Math.max(...x):0},
 COUNT:a=>{let n=0;for(const q of a){const r=rect(q);if(r){for(const v of cells(r))n+=typeof v=='number'}else{const v=ev(q);n+=typeof v=='number'||typeof v=='boolean'||(typeof v=='string'&&!X(N(v)))}}return n},
 IF:a=>{if(a.length-2&&a.length-3)return E('#VALUE!');const c=B(ev(a[0]));if(X(c))return c;return c?ev(a[1]):a.length==3?ev(a[2]):false},
+VLOOKUP:a=>{if(a.length-3&&a.length-4)return E('#VALUE!');const v=ev(a[0]);if(X(v))return v;if(v===null)return E('#N/A');const q=rect(a[1]);if(!q)return E('#VALUE!');const c=whole(N(ev(a[2])));if(X(c))return c;const p=a.length==4?B(ev(a[3])):true;if(X(p))return p;if(c<1||c>q[2]-q[0]+1)return E(c<1?'#VALUE!':'#REF!');const k=lk(v,cells([q[0],q[1],q[0],q[3]]),p?1:0);return k<0?E('#N/A'):get(q[0]+c-1,q[1]+k)},
+INDEX:a=>{if(a.length-2&&a.length-3)return E('#VALUE!');const q=rect(a[0]);if(!q)return E('#VALUE!');let r=whole(N(ev(a[1]))),c=1;if(X(r))return r;if(a.length==3){c=whole(N(ev(a[2])));if(X(c))return c}else if(q[1]==q[3]&&q[2]>q[0]){c=r;r=1}if(r<1||c<1)return E('#VALUE!');if(r>q[3]-q[1]+1||c>q[2]-q[0]+1)return E('#REF!');return get(q[0]+c-1,q[1]+r-1)},
+MATCH:a=>{if(a.length-2&&a.length-3)return E('#VALUE!');const v=ev(a[0]);if(X(v))return v;if(v===null)return E('#N/A');const q=rect(a[1]);if(!q)return E('#VALUE!');let t=1;if(a.length==3){t=whole(N(ev(a[2])));if(X(t))return t;t=Math.sign(t)}if(q[1]!=q[3]&&q[0]!=q[2])return E('#N/A');const k=lk(v,cells(q),t);return k<0?E('#N/A'):k+1},
+CONCAT:a=>{let s='';for(const n of a){const q=rect(n);for(const v of q?cells(q):[ev(n)]){const t=S(v);if(X(t))return t;s+=t}}return s},
+LEFT:a=>sd(a,1),RIGHT:a=>sd(a,0),
+LEN:a=>{if(a.length-1)return E('#VALUE!');const t=S(ev(a[0]));return X(t)?t:t.length},
+DATE:a=>{if(a.length-3)return E('#VALUE!');const p=[];for(const n of a){const x=whole(N(ev(n)));if(X(x))return x;p.push(x)}const[y,m,d]=p;if(y<1900||y>9999)return E('#NUM!');const mo=y*12+m-1,yy=F(mo/12),s=dy(yy,mo-yy*12+1,1)+d-1-EP;return s>=61&&s<=2958465?s:E('#NUM!')},
+YEAR:a=>pt(a,0),MONTH:a=>pt(a,1),DAY:a=>pt(a,2),
 };
+function sd(a,l){if(a.length-1&&a.length-2)return E('#VALUE!');const t=S(ev(a[0]));if(X(t))return t;const n=a.length==2?whole(N(ev(a[1]))):1;if(X(n))return n;if(n<0)return E('#VALUE!');return l?t.slice(0,n):n==0?'':t.slice(-n)}
+function pt(a,k){if(a.length-1)return E('#VALUE!');let n=N(ev(a[0]));if(X(n))return n;n=F(n);if(n<61||n>2958465)return E('#NUM!');return cv(n+EP)[k]}
 function ev(n){const k=n[0];
 if(k=='l')return n[1];
 if(k=='g')return n[2]?get(n[1][0],n[1][1]):E('#VALUE!');
