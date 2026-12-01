@@ -5,7 +5,7 @@ const R=/\d+(?:\.\d+)?|"(?:[^"]|"")*"|\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?(?![A-Za
 const at=s=>[s.charCodeAt(0)-64,+s.slice(1)];
 function ps(s){const t=s.match(R)||[];let i=0;
 const op=v=>t[i]===v,LV=['=<><><=>=','&','+-','*/','^'];
-const cl=l=>{let a=l>4?pc():cl(l+1);while(LV[l].includes(t[i]))a=['b',t[i++],a,cl(l+1)];return a};
+const cl=l=>{let a=l>4?pc():cl(l+1);while(l<5&&LV[l].includes(t[i]))a=['b',t[i++],a,cl(l+1)];return a};
 const pr=()=>{const q=t[i++];
 if(q[0]=='"')return['l',q.slice(1,-1).replaceAll('""','"')];
 if(/^\d/.test(q))return['l',+q];
@@ -41,10 +41,10 @@ const cells=q=>{const o=[];for(let r=q[1];r<=q[3];r++)for(let c=q[0];c<=q[2];c++
 const nums=a=>{const o=[];for(const n of a){const q=rect(n);if(q){for(const v of cells(q)){if(X(v))return v;if(typeof v=='number')o.push(v)}}else{const v=N(ev(n));if(X(v))return v;o.push(v)}}return o};
 const lk=(v,l,t)=>{let f=-1;for(let k=0;k<l.length;k++){const x=l[k];if(x===null||X(x)||rk(x)!=rk(v))continue;const o=ord(x,v);if(t===0){if(o===0)return k}else if(t===1?o<=0:o>=0)f=k;else break}return f};
 const FN={
-SUM:a=>{const x=nums(a);return X(x)?x:fin(x.reduce((s,y)=>s+y,0))},
-AVERAGE:a=>{const x=nums(a);return X(x)?x:x.length?fin(x.reduce((s,y)=>s+y,0)/x.length):E('#DIV/0!')},
-MIN:a=>{const x=nums(a);return X(x)?x:x.length?Math.min(...x):0},
-MAX:a=>{const x=nums(a);return X(x)?x:x.length?Math.max(...x):0},
+SUM:a=>{const x=nums(a);return x.e?x:fin(x.reduce((s,y)=>s+y,0))},
+AVERAGE:a=>{const x=nums(a);return x.e?x:x.length?fin(x.reduce((s,y)=>s+y,0)/x.length):E('#DIV/0!')},
+MIN:a=>{const x=nums(a);return x.e?x:x.length?Math.min(...x):0},
+MAX:a=>{const x=nums(a);return x.e?x:x.length?Math.max(...x):0},
 COUNT:a=>{let n=0;for(const q of a){const r=rect(q);if(r){for(const v of cells(r))n+=typeof v=='number'}else{const v=ev(q);n+=typeof v=='number'||typeof v=='boolean'||(typeof v=='string'&&!X(N(v)))}}return n},
 IF:a=>{if(a.length-2&&a.length-3)return E('#VALUE!');const c=B(ev(a[0]));if(X(c))return c;return c?ev(a[1]):a.length==3?ev(a[2]):false},
 VLOOKUP:a=>{if(a.length-3&&a.length-4)return E('#VALUE!');const v=ev(a[0]);if(X(v))return v;if(v===null)return E('#N/A');const q=rect(a[1]);if(!q)return E('#VALUE!');const c=whole(N(ev(a[2])));if(X(c))return c;const p=a.length==4?B(ev(a[3])):true;if(X(p))return p;if(c<1||c>q[2]-q[0]+1)return E(c<1?'#VALUE!':'#REF!');const k=lk(v,cells([q[0],q[1],q[0],q[3]]),p?1:0);return k<0?E('#N/A'):get(q[0]+c-1,q[1]+k)},
